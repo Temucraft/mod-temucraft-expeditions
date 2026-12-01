@@ -194,3 +194,29 @@ inline bool TemucraftAskObjectTeleport(Player* player, GameObject* go, std::stri
     TemucraftSendObjectPrompt(player, go, where, false);
     return true;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Mounts of the other faction: with Temucraft.AccountWide.Mounts.OwnFactionOnly on, summoning a mount only the other
+// faction may ride is refused (mod-temucraft-account-wide). A player may still choose to ride the ones he owns
+// ("Ride the other faction's mounts I own" in the settings window, or .temucraft settings othermounts on|off), offered
+// only when the server allows it (Temucraft.PlayerSettings.OtherFactionMounts.PlayerChoice). mod-temucraft-player-settings
+// stores the choice here at login and on every change. Not set = refused.
+
+struct TemucraftOtherFactionMountsChoice : DataMap::Base
+{
+    bool allow = false;
+};
+
+inline bool TemucraftPlayerAllowsOtherFactionMounts(Player const* player)
+{
+    if (player)
+        if (TemucraftOtherFactionMountsChoice const* choice =
+            player->CustomData.Get<TemucraftOtherFactionMountsChoice>("TemucraftOtherFactionMounts"))
+            return choice->allow;
+    return false;
+}
+
+inline void TemucraftSetPlayerAllowsOtherFactionMounts(Player* player, bool allow)
+{
+    player->CustomData.GetDefault<TemucraftOtherFactionMountsChoice>("TemucraftOtherFactionMounts")->allow = allow;
+}
